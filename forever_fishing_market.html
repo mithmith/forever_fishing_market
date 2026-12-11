@@ -15,19 +15,31 @@
 .fee-help a{color:#b9dfff}
 .wide-number{white-space:nowrap}
 @media(max-width:1100px){td,th{padding:9px 8px}.item-links{gap:4px}}
+/* Supply / demand: independent flow and current available-stock indicators. */
+.sd-cell{min-width:215px;line-height:1.55;font-size:12px}
+.sd-main{font-weight:750;font-size:14px;font-variant-numeric:tabular-nums}
+.sd-secondary{color:#c9d8e8;font-variant-numeric:tabular-nums}
+.sd-stock{color:#a7b7c8}
+.sd-flag{display:inline-block;border:1px solid #49617a;border-radius:5px;padding:1px 6px;margin-top:3px;font-size:11px}
+.sd-flag.pos{border-color:#427d67;background:#17382f}
+.sd-flag.neg{border-color:#855350;background:#3c2529}
+.sd-flag.warn{border-color:#8b713e;background:#382d18}
+.sd-flag.light{border-color:#42556a;background:#1b3045}
+.sd-col{min-width:228px}
+
 </style>
 <script>const whTooltips={colorLinks:false,iconizeLinks:true,renameLinks:false,iconSize:'small'};</script>
 <script defer src="https://wow.zamimg.com/js/tooltips.js"></script>
 </head><body><main class="wrap">
-<div class="top"><div><div class="eyebrow">World of Warcraft: Forever • Торговая аналитика · v4</div><h1>Рыбалка: где больше золота?</h1><p>Рыба → продажа NPC / аукцион → приготовление → ожидаемая выручка по локациям.</p><div><span class="tag">EU / Normal / Alliance</span><span class="tag">eu-2-111</span><span class="tag">Цены в меди, s и g</span></div></div><div class="status"><div id="status"><span class="dot"></span>Ждём данные рынка</div><div class="small" id="asof">API: auctionhouse.tk.gg · Без API-ключа</div></div></div>
+<div class="top"><div><div class="eyebrow">World of Warcraft: Forever • Торговая аналитика · v5</div><h1>Рыбалка: где больше золота?</h1><p>Рыба → продажа NPC / аукцион → приготовление → ожидаемая выручка по локациям.</p><div><span class="tag">EU / Normal / Alliance</span><span class="tag">eu-2-111</span><span class="tag">Цены в меди, s и g</span></div></div><div class="status"><div id="status"><span class="dot"></span>Ждём данные рынка</div><div class="small" id="asof">API: auctionhouse.tk.gg · Без API-ключа</div></div></div>
 <div class="statgrid"><div class="stat"><label>Каталог вылавливаемого</label><strong id="statCatalog">—</strong><div class="small">есть оценка улова/час: <span id="statFishingCovered">—</span></div></div><div class="stat"><label>Рыбы с аукционной ценой</label><strong id="statCovered">—</strong><div class="small">из текущего снимка рынка</div></div><div class="stat"><label>Продаются выгоднее NPC</label><strong id="statProfitable">—</strong><div class="small">без риска нераспродажи</div></div><div class="stat"><label>Самый доходный спот</label><strong id="statTop">—</strong><div class="small" id="statTopSub">по оценке на основе пробных уловов</div></div></div>
 <div class="controls"><div class="control"><label>Поиск предмета</label><input type="text" id="search" placeholder="Название рыбы / блюда / локации"></div><div class="control"><label>Удержание при продаже, %</label><input id="cut" type="number" min="0" max="50" step="0.5" value="5" title="Alliance: 5% от суммы успешной продажи, округление вниз до 1 медной. Это не залог."></div><div class="control"><label>Залог, ставка от NPC</label><select id="depositRate" title="Подбери ставку по своему аукционному окну: наблюдаются 5%, 20%, 60%. Соответствие срокам не подтверждено."><option value="5">5% (низкая)</option><option value="20" selected>20% (средняя)</option><option value="60">60% (высокая)</option></select></div><div class="control"><label>Успешных уловов в час (модель)</label><input id="cph" type="number" min="10" max="360" step="10" value="200" title="GoldScout: 200 успешных уловов за час в открытой воде; для косяков приблизительно 100. Укажи свой измеренный темп для точного прогноза."></div><div class="control"><label>Оценивать улов как</label><select id="strategy"><option value="raw">Рыба без готовки</option><option value="cook">Лучшая из рыбы / готовки</option></select></div><button class="primary" id="refresh">Обновить API</button><button id="export">Экспорт CSV вкладки</button><label class="small" style="cursor:pointer">или JSON вручную <input id="file" type="file" accept=".json,application/json" style="display:none"></label></div>
 <div class="tabs"><button class="tab active" data-tab="fish">01 · Улов и прибыль</button><button class="tab" data-tab="food">02 · Блюда и готовка</button><button class="tab" data-tab="zones">03 · Рейтинг спотов</button><button class="tab" data-tab="water">04 · Море против пресной воды</button></div>
-<section id="fish" class="section active"><div class="fee-help"><b>Базис — час рыбалки, не стак.</b> Для каждого вида выбрана локация с наибольшей наблюдавшейся частотой <b>из 16 зон GoldScout</b>. Ожидаемое количество = уловы/час × вероятность × среднее число штук за улов. Статистика по всей зоне может включать несколько водоёмов, и это <b>не гарантированный улов</b>. Все цены, удержания, залоги и разницы рассчитаны <b>за ожидаемый часовой улов этой рыбы</b>, если продавать его партиями до 20 шт. Залог возвращается при успешной продаже. Поскольку количество за час — математическое ожидание (часто дробное), комиссия и залог являются <b>оценками с учётом округления для целых размеров лотов</b>. <a href="https://wowgoldscout.com/fishing" target="_blank" rel="noopener noreferrer">Данные улова GoldScout ↗</a> · <a href="https://wowfah.com/reports/wow-forever-auction-house-fees-measured" target="_blank" rel="noopener noreferrer">Измерения аукционных сборов ↗</a></div><div class="panel"><div class="panel-head"><h2>Виды улова — ожидаемая прибыль за час</h2><p>Ранжирование по <b>Δ AH − NPC за час</b>, то есть дополнительному доходу от продажи на аукционе вместо NPC. <b>AH/час</b> — полная цена выставления, <b>Удержание</b> — невозвратные 5% после продажи, <b>Залог</b> — временная сумма, возвращаемая при продаже. Если частота вылова неизвестна, часовой прогноз не строится. Наведи курсор на предмет для Wowhead Tooltip.</p></div><div class="scroll"><table><thead><tr><th>#</th><th>Рыба / морепродукт</th><th>Характерная зона</th><th class="r">Рыбы / час</th><th class="r">AH / час</th><th class="r">NPC / час</th><th class="r">Удержание / час</th><th class="r">Залог / час ↩</th><th class="r">Δ AH − NPC / час</th><th class="r">Продано / 24 ч</th><th>Решение</th></tr></thead><tbody id="fishRows"></tbody></table></div></div></section>
+<section id="fish" class="section active"><div class="fee-help"><b>Базис — час рыбалки, не стак.</b> Для каждого вида выбрана локация с наибольшей наблюдавшейся частотой <b>из 16 зон GoldScout</b>. Ожидаемое количество = уловы/час × вероятность × среднее число штук за улов. Статистика по всей зоне может включать несколько водоёмов, и это <b>не гарантированный улов</b>. Все цены, удержания, залоги и разницы рассчитаны <b>за ожидаемый часовой улов этой рыбы</b>, если продавать его партиями до 20 шт. Залог возвращается при успешной продаже. Поскольку количество за час — математическое ожидание (часто дробное), комиссия и залог являются <b>оценками с учётом округления для целых размеров лотов</b>. <a href="https://wowgoldscout.com/fishing" target="_blank" rel="noopener noreferrer">Данные улова GoldScout ↗</a> · <a href="https://wowfah.com/reports/wow-forever-auction-house-fees-measured" target="_blank" rel="noopener noreferrer">Измерения аукционных сборов ↗</a></div><div class="fee-help"><b>Supply / Demand (24 часа):</b> «Новые» = <code>added24</code> (количество единиц, выставленных за 24 часа), «Куплено» = <code>vol24</code> (оценка проданных единиц). <b>Δ = Новые − Куплено</b>: отрицательная величина — покупают быстрее, чем выставляют; положительная — выставляют быстрее, чем покупают. <b>D/S = Куплено / Новые</b>; <b>Запас</b> — сколько дней текущие <code>listed</code> покроют спрос в темпе наблюдаемых продаж, с поправкой на <code>flowHours</code>. <b>Важно:</b> Δ — не фактическое изменение остатка: дополнительно бывают отмены (<code>cancelled24</code>) и истечения (<code>expired24</code>). Покупки определяются алгоритмом сервиса по снимкам аукциона, а не подтверждаются Blizzard напрямую. Если сравнимых часов меньше 18 из 24, вывод помечается как предварительный; расхождение новых выставлений и покупок в пределах ±10% считается близким к балансу. <a href="https://auctionhouse.tk.gg/data/" target="_blank" rel="noopener noreferrer">Методика расчётов ↗</a></div><div class="panel"><div class="panel-head"><h2>Виды улова — ожидаемая прибыль за час</h2><p>Ранжирование по <b>Δ AH − NPC за час</b>, то есть дополнительному доходу от продажи на аукционе вместо NPC. <b>AH/час</b> — полная цена выставления, <b>Удержание</b> — невозвратные 5% после продажи, <b>Залог</b> — временная сумма, возвращаемая при продаже. Если частота вылова неизвестна, часовой прогноз не строится. <b>Supply / Demand</b> — отдельно от дохода с рыбалки: показывает поток новых выставлений против оценочных покупок и текущий запас товара. Наведи курсор на предмет для Wowhead Tooltip.</p></div><div class="scroll"><table><thead><tr><th>#</th><th>Рыба / морепродукт</th><th>Характерная зона</th><th class="r">Рыбы / час</th><th class="r">AH / час</th><th class="r">NPC / час</th><th class="r">Удержание / час</th><th class="r">Залог / час ↩</th><th class="r">Δ AH − NPC / час</th><th class="r">Продано / 24 ч</th><th class="sd-col" title="Рынок за последние 24 часа: новые выставленные единицы против оценочных покупок, коэффициент спроса и запас в днях">Supply / Demand · 24 ч</th></tr></thead><tbody id="fishRows"></tbody></table></div></div></section>
 <section id="food" class="section"><div class="info"><strong>Базис — 1 час ловли рыбы в лучшей наблюдавшейся зоне для рецепта.</strong> Выход готовых блюд вычисляется из ожидаемого количества выловленных рыб и состава рецепта, а не из произвольных 20 порций. Прочие ингредиенты покупаются по учитываемой в API цене; её отсутствие помечается явно. Количество приготовлений и порций — математическое ожидание, поэтому дробные значения здесь корректны. <b>Δ готовки / час</b> — добавочная выручка от готовки по сравнению с лучшей реализацией ингредиентов. При отсутствии сведений о рецепте или частоте ловли используется «—».</div><div class="panel"><div class="panel-head"><h2>Рыбные блюда — экономика переработки часового улова</h2><p>Спот выбирается по максимальному ожидаемому выпуску блюда из выловленных рыб среди зон с наблюдениями. Количество вторичных ингредиентов показывает их потребность за час. При нескольких видах рыбы учитывается ограничивающий ингредиент, а не складываются независимые часы рыбалки.</p></div><div class="scroll"><table><thead><tr><th>Блюдо</th><th>Зона</th><th>Сырьё / час</th><th class="r">Блюд / час</th><th class="r">AH / час</th><th class="r">NPC / час</th><th class="r">Удержание / час</th><th class="r">Залог / час ↩</th><th class="r">Δ готовки / час</th><th>Вывод</th></tr></thead><tbody id="foodRows"></tbody></table></div></div></section>
 <section id="zones" class="section"><div class="info"><strong>Как читать рейтинг:</strong> применяется частота выпадения рыбы, опубликованная игроками Forever в GoldScout. Показано <b>ожидаемое количество золота за час от рыбы</b> по лучшему доступному каналу сбыта и отдельно <b>премия аукциона над NPC</b>. Это модель на заданном количестве успешных уловов в час, а не подтверждённый фактический доход. Ящики, жемчуг, трофеи и большинство попутных находок не оценены; зоны со смешанными водоёмами нельзя однозначно относить к морю или реке.</div><div class="panel"><div class="panel-head"><h2>Рейтинг зон по ожидаемой выручке от рыбы</h2><p>Сортировка по выручке за час. Доли улова — эмпирические данные с разным размером выборки, не нормативные шансы.</p></div><div class="scroll"><table><thead><tr><th>#</th><th>Зона</th><th>Вода</th><th class="r">Пробных уловов</th><th class="r">Доход / 100 уловов</th><th class="r">Доход / час</th><th class="r">Премия AH / час</th><th class="r">Покрытие</th><th>Дорогие составляющие</th></tr></thead><tbody id="zoneRows"></tbody></table></div></div></section>
 <section id="water" class="section"><div class="info"><strong>Важно:</strong> «Море / пресная вода» — пригодно для группировки видов рыбы, однако данные GoldScout по зонам нередко объединяют реки и побережья. Поэтому здесь показываются <b>сравнения по видам</b>, а не недостоверное усреднение любых зон в «g/час по типу воды».</div><div id="waterCards" class="statgrid"></div><div class="panel"><div class="panel-head"><h2>Рыбы, определяющие ценность типа водоёма</h2><p>Показывается ценность одной рыбы, а не вероятность её поймать. Проверяй отдельный рейтинг зон для оценки на один заброс.</p></div><div class="scroll"><table><thead><tr><th>Вода</th><th>Рыба</th><th class="r">Лучшая ликвидация / шт.</th><th class="r">Премия AH / NPC</th><th>Типичные места</th></tr></thead><tbody id="waterRows"></tbody></table></div></div></section>
-<div class="foot"><p><b>Источники:</b> <a href="https://auctionhouse.tk.gg/data/" target="_blank">auctionhouse.tk.gg/data</a> — цены, NPC, объём и рецепты; <a href="https://wowgoldscout.com/fishing" target="_blank">GoldScout</a> — наблюдения о реальном улове Forever; <a href="https://foreverwow.com/professions/fishing/" target="_blank">ForeverWow</a> — каталог рыб и новых рецептов. Ссылки на источники каждой зоны доступны в таблице.</p><p>Снимки аукциона отражают цены предложения, не гарантируют мгновенную продажу. Оценка риска нераспродажи и потерь залога не включена. При сравнении с NPC выигрышным считается только подтверждённая продажа на AH; при неудаче залог теряется. Депозит при успешной продаже возвращается. Для прогнозов за час использованы средние (не целые) количества рыбы. Сравнение зон может зависеть от времени суток, сезона и доступа к конкретному водоёму. Внутреннее время снимка показывает сервер Blizzard.</p><p id="countnote">Процентные доли улова по зонам — зафиксированные наблюдения GoldScout, а цены — загружаются с актуального аукционного API. Рыб/час и экономика пересчитываются при изменении темпа ловли. Рейтинг не гарантирует, что конкретный участок или время суток дадут тот же результат.</p></div>
+<div class="foot"><p><b>Источники:</b> <a href="https://auctionhouse.tk.gg/data/" target="_blank">auctionhouse.tk.gg/data</a> — цены, NPC, объём и рецепты; <a href="https://wowgoldscout.com/fishing" target="_blank">GoldScout</a> — наблюдения о реальном улове Forever; <a href="https://foreverwow.com/professions/fishing/" target="_blank">ForeverWow</a> — каталог рыб и новых рецептов. Ссылки на источники каждой зоны доступны в таблице.</p><p>Снимки аукциона отражают цены предложения, не гарантируют мгновенную продажу. Оценка риска нераспродажи и потерь залога не включена. При сравнении с NPC выигрышным считается только подтверждённая продажа на AH; при неудаче залог теряется. Депозит при успешной продаже возвращается. Для прогнозов за час использованы средние (не целые) количества рыбы. Сравнение зон может зависеть от времени суток, сезона и доступа к конкретному водоёму. Внутреннее время снимка показывает сервер Blizzard.</p><p id="countnote">Процентные доли улова по зонам — зафиксированные наблюдения GoldScout, а цены и потоки предложения/спроса — загружаются с актуального аукционного API. Рыб/час и экономика пересчитываются при изменении темпа ловли. Рейтинг не гарантирует, что конкретный участок или время суток дадут тот же результат.</p></div>
 </main><script>
 'use strict';
 const MARKET='eu-2-111'; const BASE='https://auctionhouse.tk.gg/api';
@@ -185,6 +197,65 @@ function foodHour(r){
  const delta=marketPrice.best===null||r.costPerCraft==null||r.unknown.length?null:marketPrice.best-best.crafts*r.costPerCraft;
  return {zone:best.zone,crafts:best.crafts,dishes,...marketPrice,delta,limiting:best.limiting};
 }
+// Supply / demand uses the actual AH item flow, not the character's catch rate.
+// Null means the upstream API did not observe enough snapshots; it is never treated as 0.
+function nonnegativeCount(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null;}
+function supplyDemand(x){
+ if(!x)return null;
+ const sold=nonnegativeCount(x.vol24),added=nonnegativeCount(x.added24),listed=nonnegativeCount(x.listed);
+ const hours=nonnegativeCount(x.flowHours),cancelled=nonnegativeCount(x.cancelled24),expired=nonnegativeCount(x.expired24),sure=nonnegativeCount(x.sure24);
+ const known=sold!==null&&added!==null;
+ const difference=known?added-sold:null;
+ const ds=known?(added>0?sold/added:(sold>0?Infinity:null)):null;
+ const days=listed!==null&&sold>0&&hours>0?listed*hours/(24*sold):null;
+ const incomplete=hours===null||hours<18;
+ let flag='Нет данных о потоках',tone='light';
+ if(known){
+  if(sold===0&&added===0){flag='Нет наблюдаемого оборота';tone='light';}
+  else if(sold===0){flag='Новые лоты без продаж';tone='neg';}
+  else if(added===0){flag='Покупки без пополнения';tone='pos';}
+  else if(sold>added*1.1){flag='Покупают быстрее';tone='pos';}
+  else if(added>sold*1.1){flag='Выставляют быстрее';tone='neg';}
+  else{flag='Потоки сбалансированы';tone='light';}
+  if(listed===0){flag='Нет доступного запаса';tone='warn';}
+  else if(days!==null&&days<1&&sold>added){flag='Риск нехватки: запас < 1 дня';tone='warn';}
+  else if(days!==null&&days>=3&&added>sold*1.1){flag='Избыточное предложение';tone='neg';}
+  if(incomplete){flag='Неполная выборка — '+flag.toLowerCase();tone='warn';}
+ }
+ return {sold,added,listed,hours,cancelled,expired,sure,known,difference,ds,days,flag,tone,incomplete};
+}
+const marketNumber=n=>n==null?'—':Math.round(n).toLocaleString('ru-RU');
+function marketStockDays(days){
+ if(days===null||!Number.isFinite(days))return '—';
+ if(days<1/24)return '<1 ч';
+ if(days<1)return (days*24).toLocaleString('ru-RU',{maximumFractionDigits:1})+' ч';
+ return days.toLocaleString('ru-RU',{maximumFractionDigits:1})+' д';
+}
+function supplyDemandHTML(x){
+ const sd=supplyDemand(x);
+ if(!sd||!sd.known)return '<div class="sd-cell"><span class="light" title="Нет сопоставимых снимков для оценки новых выставлений и покупок">Нет данных о потоках</span></div>';
+ const diffText=sd.difference>0?'+'+marketNumber(sd.difference):marketNumber(sd.difference);
+ const ratioText=sd.ds===Infinity?'∞':sd.ds===null?'—':sd.ds.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const notes=[
+ 'Последние 24 часа, единицы товара (не число аукционных лотов)',
+ 'Новые выставления: '+marketNumber(sd.added),
+ 'Оценочные покупки: '+marketNumber(sd.sold),
+ 'Разница: новые минус куплено = '+diffText,
+ 'Доступно сейчас: '+marketNumber(sd.listed),
+ 'Часов наблюдаемых изменений: '+marketNumber(sd.hours)+' / 24',
+ 'Отменено: '+marketNumber(sd.cancelled)+', истекло: '+marketNumber(sd.expired),
+ 'Подтверждённая часть оценочных продаж: '+marketNumber(sd.sure),
+ 'Разница новых предложений и покупок НЕ равна изменению остатка',
+ 'Оценка покупки может быть неполной из-за истечений лотов и пропущенных снимков'
+ ].join('\n');
+ const mainTone=sd.difference<0?'pos':sd.difference>0?'neg':'light';
+ return `<div class="sd-cell" title="${escapeHTML(notes)}">`+
+ `<div class="sd-main ${mainTone}">Δ ${diffText} шт.</div>`+
+ `<div class="sd-secondary">Новые ${marketNumber(sd.added)} · куплено ${marketNumber(sd.sold)}</div>`+
+ `<div class="sd-secondary">D/S ${ratioText} · запас ${marketStockDays(sd.days)}</div>`+
+ `<div class="sd-stock">На AH сейчас: ${marketNumber(sd.listed)} шт.${sd.hours!==null?' · '+marketNumber(sd.hours)+'/24 ч данных':''}</div>`+
+ `<span class="sd-flag ${sd.tone}">${escapeHTML(sd.flag)}</span></div>`;
+}
 function showFish(){
  const text=normalize($('search').value);
  let list=fish.map(f=>{const row=fishValue(f),spot=expectedCatch(f.name);const economic=spot?projectedMarket(row.x,spot.count):null;return {...row,spot,economic};})
@@ -194,7 +265,6 @@ function showFish(){
   const x=r.x, h=r.economic, spot=r.spot;
   const z=spot?.zone, p=spot?.part;
   const place=z?`<a href="${z.url}" target="_blank" rel="noopener noreferrer">${escapeHTML(z.ru)}</a><div class="light" title="Статистика по зоне в целом; доля и размер выборки наблюдений">${(p.p*100).toLocaleString('ru-RU',{maximumFractionDigits:1})}% × ${p.q.toLocaleString('ru-RU',{maximumFractionDigits:1})} шт.; n=${z.n.toLocaleString('ru-RU')}</div>`:`<span class="light" title="В доступных статистических выборках нет частоты вылова">Нет данных GoldScout</span>`;
-  const decision=h?.delta==null?'—':h.delta>0?'AH':h.delta<0?'NPC':'Равнозначно';
   return `<tr><td class="light">${i+1}</td><td class="name">${fishLinks(r.name,x)}</td><td class="small">${place}</td>`+
     `<td class="r"><b>${hourQty(spot?.count)}</b></td>`+
     `<td class="r">${money(h?.gross)}</td><td class="r">${money(h?.npc)}</td>`+
@@ -202,7 +272,7 @@ function showFish(){
     `<td class="r" title="Примерный суммарный возвращаемый залог при выставлении улова лотами до 20 шт.; не расход при продаже">${money(h?.deposit)} <span class="light">↩</span></td>`+
     `<td class="r ${h?.delta==null?'':h.delta>=0?'pos':'neg'}"><b>${h?.delta==null?'—':(h.delta>0?'+':'')+money(h.delta)}</b></td>`+
     `<td class="r">${x?.vol24?.toLocaleString('ru-RU')??'—'}</td>`+
-    `<td><span class="pill ${decision==='NPC'?'neg':decision==='AH'?'pos':'warn'}">${decision}</span></td></tr>`;
+    `<td>${supplyDemandHTML(x)}</td></tr>`;
  }).join('')||'<tr><td colspan="11" class="empty">Нет результатов</td></tr>';
 }
 function showFood(){
@@ -239,9 +309,9 @@ if(m.status!=='fulfilled')throw m.reason;market=m.value;if(!Array.isArray(market
 function fileUpload(e){const f=e.target.files?.[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(Array.isArray(d?.items)&&Array.isArray(d?.f)){market=d}else if(Array.isArray(d?.recipes)){recipes=d}else throw Error('Нужен объект рынка с items и f либо объект recipes');attachCatalog(market,recipes);render();banner('JSON загружен из файла');$('asof').textContent='Локальные данные, дата снимка: '+(market?.t?new Date(market.t).toLocaleString('ru-RU'):'неизвестна')}catch(e){banner('Ошибка JSON: '+e.message,true)}};rd.readAsText(f);e.target.value=''}
 function csvExport(){let data,header;function line(arr){return arr.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')};
 if(active==='fish'){
- header=['name','water','item_id','wowhead_url','reference_zone','zone_source','zone_sample_catches','catch_probability','average_units_per_catch','assumed_catches_per_hour','expected_fish_per_hour','ah_ask_per_unit_copper','ah_gross_per_hour_copper','npc_gross_per_hour_copper','ah_cut_estimated_per_hour_copper','refundable_deposit_estimated_per_hour_copper','delta_ah_vs_npc_per_hour_copper','inferred_vol24'];
+ header=['name','water','item_id','wowhead_url','reference_zone','zone_source','zone_sample_catches','catch_probability','average_units_per_catch','assumed_catches_per_hour','expected_fish_per_hour','ah_ask_per_unit_copper','ah_gross_per_hour_copper','npc_gross_per_hour_copper','ah_cut_estimated_per_hour_copper','refundable_deposit_estimated_per_hour_copper','delta_ah_vs_npc_per_hour_copper','inferred_vol24','newly_listed_units_24h','currently_listed_units','net_additions_minus_sales_24h','demand_over_supply_ratio','stock_coverage_days','flow_observed_hours','cancelled_units_24h','expired_units_24h','confirmed_sales_units_24h','market_state'];
  data=fish.map(f=>{const r=fishValue(f),sp=expectedCatch(f.name),h=sp?projectedMarket(r.x,sp.count):null;const id=Number(r.x?.id)||knownFishIds[f.name]||'';
- return [f.name,f.water,id,id?'https://www.wowhead.com/forever/item='+id:'',sp?.zone.name??'',sp?.zone.url??'',sp?.zone.n??'',sp?.part.p??'',sp?.part.q??'',catchesPerHour(),sp?.count??'',r.x?.ask??'',h?.gross??'',h?.npc??'',h?.fee??'',h?.deposit??'',h?.delta??'',r.x?.vol24??'']})
+ const sd=supplyDemand(r.x);return [f.name,f.water,id,id?'https://www.wowhead.com/forever/item='+id:'',sp?.zone.name??'',sp?.zone.url??'',sp?.zone.n??'',sp?.part.p??'',sp?.part.q??'',catchesPerHour(),sp?.count??'',r.x?.ask??'',h?.gross??'',h?.npc??'',h?.fee??'',h?.deposit??'',h?.delta??'',sd?.sold??'',sd?.added??'',sd?.listed??'',sd?.difference??'',sd?.ds===Infinity?'Infinity':sd?.ds??'',sd?.days??'',sd?.hours??'',sd?.cancelled??'',sd?.expired??'',sd?.sure??'',sd?.flag??'']})
 }else if(active==='food'){
  header=['dish','item_id','zone','zone_source','assumed_catches_per_hour','expected_crafts_per_hour','expected_dishes_per_hour','ingredients_per_hour','ah_gross_per_hour_copper','npc_gross_per_hour_copper','ah_cut_estimated_per_hour_copper','refundable_deposit_estimated_per_hour_copper','incremental_cooking_profit_per_hour_copper','unknown'];
  data=computedFood.map(r=>{const h=foodHour(r);return [r.name,r.product?.id??'',h.zone?.name??'',h.zone?.url??'',catchesPerHour(),h.crafts??'',h.dishes??'',r.materials.map(m=>`${h.crafts==null?'?':m.qty*h.crafts}x${m.item?.name}`).join('; '),h.gross??'',h.npc??'',h.fee??'',h.deposit??'',h.delta??'',r.unknown.join('; ')]})
