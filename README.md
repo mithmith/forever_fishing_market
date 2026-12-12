@@ -12,7 +12,7 @@
 
 ## Как пользоваться
 
-Откройте [`forever_fishing_market.html`](forever_fishing_market.html) в браузере с доступом к интернету. Страница загружает цены через [auctionhouse.tk.gg](https://auctionhouse.tk.gg/data/); регистрироваться и получать API-ключ не требуется.
+Откройте [`forever_fishing_market.html`](forever_fishing_market.html) в браузере с доступом к интернету. Опубликованная страница: [mithmith.github.io/forever_fishing_market/forever_fishing_market.html](https://mithmith.github.io/forever_fishing_market/forever_fishing_market.html). Страница загружает цены через [auctionhouse.tk.gg](https://auctionhouse.tk.gg/data/); регистрироваться и получать API-ключ не требуется.
 
 Сначала выберите регион, режим сервера и аукцион: Alliance, Horde или нейтральный Blackwater. По умолчанию выбран **EU / Normal / Alliance**. Кнопка **«Обновить рынок»** запрашивает новый снимок. В строке состояния видно, насколько свежие данные получены.
 
