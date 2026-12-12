@@ -1,5 +1,13 @@
 # Forever Fishing Market
 
+<p align="center">
+  <a href="https://mithmith.github.io/forever_fishing_market/forever_fishing_market.html"><img alt="Открыть приложение" src="https://img.shields.io/badge/%D0%9E%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8C%20%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5-2277b0?style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  <a href="https://mithmith.github.io/forever_fishing_market/forever_fishing_market.html"><img src="images/head_banner.png" alt="Forever Fishing Market" width="100%"></a>
+</p>
+
 В World of Warcraft: Forever не всегда понятно, за какой рыбой стоит отправляться. Дорогой на аукционе улов может попадаться редко, обычная рыба — приносить больше золота за час, а часть добычи выгоднее приготовить, чем продавать сырой.
 
 **Forever Fishing Market** сопоставляет цены аукциона с частотой вылова в разных зонах и оценивает доход от часа рыбалки. Можно сравнить продажу торговцу и на аукционе, посмотреть спрос на конкретную рыбу, проверить рецепты и выбрать место для следующей вылазки.
